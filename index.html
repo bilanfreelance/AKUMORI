@@ -450,14 +450,14 @@ size(); addEventListener('resize',size);
 function mk(x,y,boost){ const z = boost ? 1+Math.random()*.4 : Math.random()*1+.3; return {x:x??Math.random()*W, y:y??Math.random()*H, z,
   vx:(-.4-Math.random()*.8)*z*DPR*(boost?4:1)*(boost?(Math.random()-.3):1), vy:(.25+Math.random()*.6)*z*DPR*(boost?(Math.random()*6-3):1),
   r:(3+Math.random()*5)*z*DPR, a:Math.random()*6.28, va:(Math.random()-.5)*.06, life:boost?1:-1, hue:Math.random()<.85}; }
-for(let i=0;i<(innerWidth<700?30:64);i++) petals.push(mk());
+for(let i=0;i<(innerWidth<700?34:74);i++) petals.push(mk());
 function burst(n){ const r=$('#stamp').getBoundingClientRect(); for(let i=0;i<n;i++) petals.push(mk((r.left+r.width/2)*DPR,(r.top+r.height/2)*DPR,true)); }
 window.burst = burst;
 function drawPetal(c,p,x,y,back){
-  c.save(); c.translate(x,y); c.rotate(p.a); c.scale(1,Math.abs(Math.cos(p.a*1.7))*.6+.25);
-  c.globalAlpha = (p.life>0?p.life:1)*(back ? .25+p.z*.45 : .35+p.z*.45);
-  c.fillStyle = p.hue ? (back?'#a8161c':'#d62329') : '#ff6a3d';
-  c.shadowColor='rgba(214,35,41,.8)'; c.shadowBlur=(back?4:8)*DPR*p.z;
+  c.save(); c.translate(x,y); c.rotate(p.a); const sc = back ? 1.7 : 1; c.scale(sc,sc*(Math.abs(Math.cos(p.a*1.7))*.6+.25));
+  c.globalAlpha = (p.life>0?p.life:1)*(back ? .7+p.z*.3 : .35+p.z*.45);
+  c.fillStyle = p.hue ? (back?'#e3202a':'#d62329') : '#ff6a3d';
+  c.shadowColor=back?'rgba(255,40,40,.95)':'rgba(214,35,41,.8)'; c.shadowBlur=(back?12:8)*DPR*p.z;
   c.beginPath(); c.ellipse(0,0,p.r,p.r*.55,0,0,Math.PI*2); c.fill(); c.restore();
 }
 (function loop(){
@@ -467,7 +467,7 @@ function drawPetal(c,p,x,y,back){
     p.x+=p.vx + Math.sin(p.a)*.4*p.z; p.y+=p.vy; p.a+=p.va;
     if(p.life>0){ p.life-=.006; p.vx*=.985; p.vy=p.vy*.985+.03; if(p.life<=0){petals.splice(i,1);continue;} }
     else { if(p.x<-40) p.x=W+40; if(p.y>H+40){p.y=-40;p.x=Math.random()*W*1.2;} }
-    if (p.z < .75 && p.life < 0) {
+    if (p.z < .8 && p.life < 0) {
       // back layer lives inside the scene, the parent layer already handles parallax
       drawPetal(ctxB,p,p.x-OX,p.y-OY,true);
     } else {
