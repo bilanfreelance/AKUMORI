@@ -410,9 +410,10 @@ function brush(ctx,S,color,erase,dur,pos,tl,wMul){
   tl.to(o,{t:1,duration:dur,ease:'power3.inOut',onUpdate:()=>{ paint(ctx,S,last.t,o.t,color,erase,wMul); last.t=o.t; }},pos);
 }
 function outro(){
+  const kw = $('#kwrap');
   const tl = gsap.timeline({onComplete:()=>$('#pre').remove()});
-  tl.to('#kwrap',{scale:1.08,duration:.35,ease:'power2.out'})
-    .to('#kwrap',{x:'+=6',duration:.05,repeat:5,yoyo:true,ease:'none'},'<.1')
+  tl.to(kw,{scale:1.08,duration:.35,ease:'power2.out'})
+    .to(kw,{x:'+=6',duration:.05,repeat:5,yoyo:true,ease:'none'},'<.1')
     .to('.pre .brand,.pre .meta,.pre .track',{opacity:0,duration:.35},'<')
     .add(()=>{ $('#pre').style.background='transparent'; },'+=.05');
   const T0 = tl.duration();
@@ -420,20 +421,57 @@ function outro(){
     brush(xR,S,'#d62329',false,.6,T0+i*.11,tl);          // red ink slash
     brush(xB,S,'#000',true,.6,T0+.14+i*.11,tl,1.15);       // black carved out underneath
   });
-  tl.to('#kwrap',{scale:2.2,opacity:0,filter:'blur(10px)',duration:.7,ease:'power3.in'},T0+.15)
-    .add(()=>{ document.body.classList.remove('is-loading'); intro(); },T0+.45);
+  tl.to('.pre .ksvg',{filter:'drop-shadow(0 0 30px rgba(0,0,0,.9)) drop-shadow(0 0 6px rgba(0,0,0,.8))',duration:.4},T0+.1)
+    .add(()=>{ kw.classList.remove('lit'); document.body.classList.remove('is-loading'); intro(); },T0+.45);
   const T1 = T0+.95;
   STROKES.forEach((S,i)=>{
     const R={p:[...S.p].reverse(),br:S.br};
     brush(xR,R,'#000',true,.55,T1+i*.09,tl,1.3);           // red ink is wiped off -> hero shows through
   });
   tl.to(cBlack,{opacity:0,duration:1,ease:'power2.inOut'},T1+.3);
+  // kanji flies onto the H1 and slams in as the stamp
+  tl.add(()=>flyKanji(kw), T1+.6);
+}
+function flyKanji(kw){
+  const st = $('#stamp');
+  const a = kw.getBoundingClientRect(), b = st.getBoundingClientRect();
+  const dx = (b.left+b.width/2)-(a.left+a.width/2), dy = (b.top+b.height/2)-(a.top+a.height/2);
+  const s0 = gsap.getProperty(kw,'scale'), s1 = s0*b.width/a.width;
+  gsap.timeline()
+    // anticipation: pull back, rise, tilt
+    .to(kw,{scale:s0*1.22,y:'-=40',rotation:10,duration:.38,ease:'power2.out'})
+    // dive onto the title
+    .to(kw,{x:`+=${dx}`,y:`+=${dy+40}`,scale:s1*1.35,rotation:-14,duration:.5,ease:'power4.in'})
+    .to(kw,{scale:s1,rotation:0,duration:.09,ease:'power2.out'})
+    .add(()=>{ kw.style.visibility='hidden'; impact(st); });
+}
+function impact(st){
+  gsap.set(st,{opacity:1});
+  gsap.fromTo(st,{scaleX:1.18,scaleY:.86,filter:'drop-shadow(0 0 70px rgba(255,30,30,1)) brightness(1.6)'},
+    {scaleX:1,scaleY:1,duration:.7,ease:'elastic.out(1.2,.35)'});
+  gsap.to(st,{filter:'drop-shadow(0 0 18px rgba(214,35,41,.35)) brightness(1)',duration:1.3,ease:'power2.out'});
+  // title & whole UI recoil
+  gsap.fromTo('.h1',{x:-10,y:4},{x:0,y:0,duration:.8,ease:'elastic.out(1,.25)'});
+  gsap.fromTo('.title-wrap .intro',{y:6},{y:0,duration:.8,ease:'elastic.out(1,.3)'});
+  gsap.fromTo('#scene',{'--shake':1},{'--shake':0,duration:.5});
+  const sc = $('#scene'); gsap.fromTo(sc,{marginTop:6,marginLeft:-6},{marginTop:0,marginLeft:0,duration:.45,ease:'elastic.out(1,.3)'});
+  // shockwave rings
+  const r = st.getBoundingClientRect();
+  [0,.08].forEach((d,k)=>{
+    const ring = document.createElement('div');
+    Object.assign(ring.style,{position:'fixed',left:r.left+r.width/2+'px',top:r.top+r.height/2+'px',width:'10px',height:'10px',margin:'-5px 0 0 -5px',
+      borderRadius:'50%',border:(k?'1px':'3px')+' solid #d62329',boxShadow:'0 0 30px rgba(214,35,41,.8)',pointerEvents:'none',zIndex:30});
+    document.body.appendChild(ring);
+    gsap.fromTo(ring,{scale:1,opacity:1},{scale:k?60:38,opacity:0,duration:k?1.1:.8,delay:d,ease:'expo.out',onComplete:()=>ring.remove()});
+  });
+  burst(36);
 }
 
 /* ---------- Intro ---------- */
 function intro(){
   const tl = gsap.timeline({defaults:{ease:'expo.out'}});
   go(0,true);
+  gsap.set('#stamp',{opacity:0});   // the preloader kanji flies in and becomes the stamp
   tl.fromTo('.l-bg img',{scale:1.22},{scale:1,duration:3.6,ease:'power3.out'})
     .fromTo('#veil',{opacity:1},{opacity:0,duration:3.2,ease:'power2.inOut'},'<.15')
     .fromTo('.moon-glow',{opacity:0,scale:.6},{opacity:1,scale:1,duration:3,ease:'power2.out'},'<.4')
@@ -441,9 +479,6 @@ function intro(){
     .fromTo('.h-right .float',{y:260,rotation:6,opacity:0,filter:'blur(18px)'},{y:0,rotation:0,opacity:1,filter:'blur(0px)',duration:1.8,clearProps:'filter'},0.1)
     .fromTo('.h-left .float',{y:320,rotation:-7,opacity:0,filter:'blur(22px)'},{y:0,rotation:0,opacity:1,filter:'blur(0px)',duration:1.9,clearProps:'filter'},0.22)
     .from('.h1 .line > span',{yPercent:120,duration:1.2,stagger:.12,onComplete:()=>$('.h1').classList.add('done')},0.6)
-    .from('#stamp',{scale:2.6,rotation:-18,opacity:0,duration:.45,ease:'power4.in'},1.45)
-    .add(()=>{ gsap.fromTo('.title-wrap',{x:-6},{x:0,duration:.5,ease:'elastic.out(1,.25)'});
-               gsap.fromTo('#stamp',{filter:'drop-shadow(0 0 60px rgba(255,30,30,1))'},{filter:'drop-shadow(0 0 18px rgba(214,35,41,.35))',duration:1.2}); burst(28); },1.9)
     .from('.intro',{opacity:0,y:20,duration:1},1.9)
     .from('.header > *',{y:-30,opacity:0,stagger:.08,duration:1.1},'<-.2')
     .from('.vjp span',{yPercent:-110,duration:1.2},'<')
