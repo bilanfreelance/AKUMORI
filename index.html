@@ -673,9 +673,21 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- Scene cover scaling ---------- */
 const scene = $('#scene');
+const hL = $('.h-left img'), hR = $('.h-right img');
 function fit(){
   const s = Math.max(innerWidth/1920, innerHeight/1080);
   scene.style.setProperty('--cover', s);
+  // portrait screens: background stays full-cover, the two hoodies are re-composed to fit the width
+  if (innerWidth < innerHeight*0.9){
+    const Wv = innerWidth/s, L = 960 - Wv/2, top = 115/s;
+    // content boxes of the cut-out hoodies in stage px (from their alpha bounds)
+    const R0={x:802,y:108,w:785,h:848}, F0={x:98,y:-6,w:871,h:1045};
+    const kB = Wv*0.80/R0.w, kF = Wv*0.84/F0.w;
+    const bx = L + Wv*0.985 - R0.w*kB, by = top;
+    const fx = L + Wv*0.015, fy = by + R0.h*kB*0.40;
+    hR.style.transformOrigin = '370px 4px';  hR.style.transform = `translate(${bx-R0.x}px,${by-R0.y}px) scale(${kB})`;
+    hL.style.transformOrigin = '506px 7px';  hL.style.transform = `translate(${fx-F0.x}px,${fy-F0.y}px) scale(${kF})`;
+  } else { hR.style.transform = hL.style.transform = ''; }
 }
 fit(); addEventListener('resize', fit);
 
