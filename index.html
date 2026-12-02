@@ -20,6 +20,11 @@
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{background:#070707;color:#fff}
 body{overflow-x:clip}
+html{scrollbar-width:thin;scrollbar-color:#d62329 #070707}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-track{background:#070707}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#ff3b30,#d62329 50%,#8f0f14);border-radius:6px}
+::-webkit-scrollbar-thumb:hover{background:#ff3b30}
 html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!important}.lenis.lenis-stopped{overflow:clip}
 body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 img{display:block;user-select:none;-webkit-user-drag:none}
@@ -220,12 +225,13 @@ body.is-loading .hero{visibility:hidden}
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 .drop .mega{margin-top:clamp(20px,3vw,50px)}
 .drop-pin{position:relative;display:grid;grid-template-columns:1.15fr .85fr;gap:var(--pad);padding:0 var(--pad) 12vh}
-.stage{position:sticky;top:0;height:100vh;display:grid;place-items:center;overflow:hidden}
+.stage{position:sticky;top:0;height:100vh;display:grid;place-items:center;overflow:visible;perspective:1400px}
+.stage-par{position:relative;width:min(100%,900px);display:grid;place-items:center;will-change:transform;transform-style:preserve-3d}
 .stage-moon{position:absolute;width:62%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 40% 38%,#ff3b30,#d62329 45%,#a3121a 80%);
   box-shadow:0 0 120px rgba(214,35,41,.35)}
 .stage-kanji{position:absolute;right:-2%;bottom:-6%;font-family:'Noto Sans JP',serif;font-weight:900;font-size:min(42vw,560px);line-height:1;color:transparent;
   -webkit-text-stroke:1.5px rgba(11,11,11,.13);pointer-events:none}
-.stage-imgs{position:relative;width:min(100%,900px);aspect-ratio:1516/864;will-change:transform}
+.stage-imgs{position:relative;width:100%;aspect-ratio:1516/864;will-change:transform}
 .si{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 50px 50px rgba(0,0,0,.35))}
 .si-back{opacity:0}
 .stage-label{position:absolute;z-index:3;left:0;bottom:7vh;display:flex;align-items:center;gap:14px;font-weight:600;font-size:14px;letter-spacing:.2em;text-transform:uppercase}
@@ -490,10 +496,10 @@ body.is-loading .hero{visibility:hidden}
     <div class="stage" id="stage">
       <div class="stage-moon"></div>
       <div class="stage-kanji">影</div>
-      <div class="stage-imgs" id="stageImgs">
+      <div class="stage-par" id="stagePar"><div class="stage-imgs" id="stageImgs">
         <img class="si si-front" src="assets/product-front.webp" alt="AKUMORI Shadow Hoodie — front">
         <img class="si si-back" src="assets/product-back.webp" alt="AKUMORI Shadow Hoodie — back">
-      </div>
+      </div></div>
       <div class="stage-label"><span id="stageNum">01</span><i></i><span id="stageName">Front</span></div>
     </div>
 
@@ -795,7 +801,7 @@ function intro(){
     .fromTo('#cta',{clipPath:'inset(0 100% 0 0)'},{clipPath:'inset(0 0% 0 0)',duration:1,ease:'power4.inOut'},'<.2')
     .from('#cta .lbl',{x:-20,opacity:0,duration:.8},'-=.4')
     .add(startFloat, 2.2)
-    .add(()=>{ window.__lenis && window.__lenis.start(); ScrollTrigger.refresh(); }, 2.4);
+    .add(()=>{ if(window.__lenis){ scrollTo(0,0); window.__lenis.scrollTo(0,{immediate:true,force:true}); window.__lenis.start(); } ScrollTrigger.refresh(); }, 2.4);
   return tl;
 }
 
@@ -944,6 +950,7 @@ lenis.on('scroll', ScrollTrigger.update);
 gsap.ticker.add(t => lenis.raf(t * 1000));
 gsap.ticker.lagSmoothing(0);
 lenis.stop();                                     // unlocked when the intro is done
+lenis.scrollTo(0,{immediate:true,force:true});
 $$('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{const id=a.getAttribute('href'); if(id.length>1 && $(id)){e.preventDefault(); lenis.scrollTo(id,{duration:1.6});}}));
 
 /* ---------- split headings into words ---------- */
@@ -987,8 +994,8 @@ const stageImgs = $('#stageImgs'), front = $('.si-front'), back = $('.si-back');
 const STATES = [
   {img:0, s:1,   x:0,     y:0,   r:0,  name:'Front'},
   {img:1, s:1,   x:0,     y:0,   r:0,  name:'Back'},
-  {img:1, s:2.1, x:-70,   y:-12, r:-4, name:'Sleeves'},
-  {img:1, s:2.5, x:0,     y:92,  r:0,  name:'Hood mark'},
+  {img:1, s:1.32,x:-20,   y:-4,  r:-4, name:'Sleeves'},
+  {img:1, s:1.45,x:0,     y:26,  r:0,  name:'Hood mark'},
 ];
 let curState=-1;
 function setState(i){
@@ -1001,6 +1008,13 @@ function setState(i){
   gsap.fromTo('.stage-label span',{yPercent:100,opacity:0},{yPercent:0,opacity:1,duration:.6,stagger:.05,ease:'expo.out'});
 }
 setState(0);
+// mouse parallax: hoodie floats & tilts, moon and kanji drift at other depths
+const stagePar=$('#stagePar'), sMoon=$('.stage-moon'), sKanji=$('.stage-kanji'); const pm={x:0,y:0}, pc={x:0,y:0};
+$('#drop').addEventListener('pointermove',e=>{pm.x=e.clientX/innerWidth*2-1; pm.y=e.clientY/innerHeight*2-1;});
+$('#drop').addEventListener('pointerleave',()=>{pm.x=0;pm.y=0;});
+gsap.ticker.add(t=>{ pc.x+=(pm.x-pc.x)*.07; pc.y+=(pm.y-pc.y)*.07; const fl=Math.sin(t*1.3)*10;
+  stagePar.style.transform=`translate3d(${pc.x*38}px,${pc.y*26+fl}px,0) rotateY(${pc.x*10}deg) rotateX(${-pc.y*7}deg) rotateZ(${Math.sin(t*.9)*.8}deg)`;
+  sMoon.style.translate=`${pc.x*-22}px ${pc.y*-16}px`; sKanji.style.translate=`${pc.x*-55}px ${pc.y*-30}px`; });
 $$('.feat').forEach((f,i)=>ScrollTrigger.create({trigger:f,start:'top 62%',end:'bottom 62%',
   onToggle:s=>{ f.classList.toggle('on',s.isActive); if(s.isActive) setState(+f.dataset.state); }}));
 gsap.from('.stage-imgs',{y:160,rotation:-8,opacity:0,duration:1.6,ease:'expo.out',scrollTrigger:{trigger:'#dropPin',start:'top 75%'}});
