@@ -105,7 +105,7 @@ body.is-loading .hero{visibility:hidden}
 .menu{position:fixed;inset:0;z-index:55;pointer-events:none;visibility:hidden}
 .menu.open{pointer-events:auto;visibility:visible}
 .menu .bg{position:absolute;inset:0;background:rgba(6,6,6,.97);backdrop-filter:blur(8px);clip-path:circle(0% at calc(100% - 6vw) 7vh)}
-.menu .kj{position:absolute;right:-4vw;bottom:-8vh;height:92vh;opacity:0;pointer-events:none;filter:drop-shadow(0 0 40px rgba(214,35,41,.35))}
+.menu .kj{position:absolute;right:calc(110 * var(--u));top:50%;margin-top:calc(-330 * var(--u));height:calc(660 * var(--u));opacity:0;pointer-events:none;filter:drop-shadow(0 0 40px rgba(214,35,41,.35))}
 .menu ul{position:absolute;left:calc(160 * var(--u));top:50%;transform:translateY(-50%);list-style:none}
 .menu li{overflow:hidden;padding:.06em 0}
 .menu li a{position:relative;display:flex;align-items:baseline;gap:calc(24 * var(--u));font-family:'Mona Sans',sans-serif;font-weight:900;
@@ -115,9 +115,15 @@ body.is-loading .hero{visibility:hidden}
   opacity:0;transform:translateX(-10px);transition:opacity .4s,transform .5s var(--ease)}
 .menu li a:hover{color:var(--red);transform:translateX(calc(24 * var(--u)))}
 .menu li a:hover em{opacity:1;transform:none}
-.menu .foot{position:absolute;left:calc(160 * var(--u));right:calc(80 * var(--u));bottom:calc(60 * var(--u));display:flex;justify-content:space-between;
-  font-size:calc(14 * var(--u));letter-spacing:.2em;color:rgba(255,255,255,.5)}
-.menu .foot a:hover{color:#fff}
+.menu .foot{position:absolute;left:calc(160 * var(--u));bottom:calc(64 * var(--u));display:flex;align-items:center;gap:calc(14 * var(--u))}
+.menu .foot .fl{font-size:calc(12 * var(--u));letter-spacing:.3em;color:var(--red);margin-right:calc(18 * var(--u))}
+.menu .foot a{display:inline-flex;align-items:center;gap:10px;padding:calc(12 * var(--u)) calc(22 * var(--u));border:1px solid rgba(255,255,255,.18);border-radius:60px;
+  font-weight:600;font-size:calc(13 * var(--u));letter-spacing:.16em;color:#fff;transition:background .4s,border-color .4s,transform .4s var(--ease)}
+.menu .foot a i{font-style:normal;color:var(--red);transition:transform .4s var(--ease),color .3s}
+.menu .foot a:hover{background:var(--red);border-color:var(--red);transform:translateY(-3px)}
+.menu .foot a:hover i{color:#fff;transform:translate(3px,-3px)}
+.menu .copy{position:absolute;right:calc(80 * var(--u));bottom:calc(74 * var(--u));font-size:calc(12 * var(--u));letter-spacing:.2em;color:rgba(255,255,255,.35)}
+.menu li a, .menu .kj, .menu .foot, .menu .copy{opacity:0}
 .header{z-index:60}
 .header::before{content:"";position:absolute;inset:0;background:rgba(7,7,7,.86);backdrop-filter:blur(14px);opacity:0;transition:opacity .5s;z-index:-1}
 .header.scrolled{top:0;height:calc(84 * var(--u))}
@@ -337,10 +343,21 @@ body.is-loading .hero{visibility:hidden}
 .ft-bot{display:flex;justify-content:space-between;font-size:13px;letter-spacing:.08em;color:rgba(255,255,255,.45)}
 
 @media (max-width:900px){
-  .drop-pin{grid-template-columns:1fr}
-  .stage{height:70vh;top:10vh}
+  .drop-pin{grid-template-columns:1fr;gap:0}
+  .stage{position:relative;top:0;height:auto;padding:40px 0 70px;overflow:visible}
+  .stage-par{width:100%}
+  .stage-moon{width:80%}
+  .stage-kanji{font-size:72vw;right:-6%;bottom:0}
+  .stage-label{bottom:20px}
   .features{padding-top:0}
-  .feat{min-height:60vh}
+  .feat{min-height:0;padding:44px 0;opacity:1}
+  .feat h3{font-size:44px}
+  .sec-head{flex-wrap:wrap;gap:10px;padding-top:90px}
+  .sec-head .tag.jp{display:none}
+  .buy-top{flex-wrap:wrap;gap:6px 16px}
+  .sizes{flex-wrap:wrap}
+  .sizes button{width:50px;height:50px}
+  .buy .brush-btn{margin-left:10px}
   .bento{grid-template-columns:1fr 1fr}
   .lk.tall{width:70vw}.lk.wide{width:86vw}.lk-intro{width:80vw}.lk-outro{width:80vw}
   .ft-cols{grid-template-columns:1fr 1fr}
@@ -639,7 +656,8 @@ body.is-loading .hero{visibility:hidden}
     <li><a href="#"><small>03</small>Lookbook<em>ルックブック</em></a></li>
     <li><a href="#"><small>04</small>About<em>私たちについて</em></a></li>
   </ul>
-  <div class="foot"><a href="#">INSTAGRAM</a><a href="#">TIKTOK</a><a href="#">TELEGRAM</a><span>© AKUMORI 2026</span></div>
+  <div class="foot"><span class="fl">FOLLOW</span><a href="#" data-hover>Instagram <i>↗</i></a><a href="#" data-hover>TikTok <i>↗</i></a><a href="#" data-hover>Telegram <i>↗</i></a></div>
+  <div class="copy">© AKUMORI 2026 — 影</div>
 </div>
 <div class="cursor" id="cursor"></div>
 
@@ -915,14 +933,18 @@ function toggleMenu(force){
   if (menuOpen){
     menu.classList.add('open');
     mtl = gsap.timeline()
-      .to('.menu .bg',{clipPath:'circle(150% at calc(100% - 6vw) 7vh)',duration:1,ease:'expo.inOut'})
-      .fromTo('.menu li a',{yPercent:110},{yPercent:0,duration:.9,stagger:.07,ease:'expo.out'},'-=.45')
-      .fromTo('.menu .kj',{opacity:0,scale:1.15,rotation:-6},{opacity:.9,scale:1,rotation:0,duration:1.2,ease:'expo.out'},'<')
-      .fromTo('.menu .foot',{opacity:0,y:20},{opacity:1,y:0,duration:.6},'<.3');
+      .set('.menu li a',{yPercent:110,opacity:1})
+      .set('.menu .kj,.menu .foot,.menu .copy',{opacity:0})
+      .to('.menu .bg',{clipPath:'circle(150% at calc(100% - 6vw) 7vh)',duration:.9,ease:'expo.inOut'})
+      .to('.menu li a',{yPercent:0,duration:.9,stagger:.07,ease:'expo.out'},'-=.12')
+      .fromTo('.menu .kj',{opacity:0,scale:1.15,rotation:-6},{opacity:1,scale:1,rotation:0,duration:1.2,ease:'expo.out'},'<')
+      .fromTo('.menu .foot a, .menu .foot .fl',{opacity:0,y:20},{opacity:1,y:0,duration:.6,stagger:.06},'<.25')
+      .set('.menu .foot',{opacity:1},'<')
+      .to('.menu .copy',{opacity:1,duration:.6},'<.2');
   } else {
     mtl = gsap.timeline({onComplete:()=>menu.classList.remove('open')})
       .to('.menu li a',{yPercent:-110,duration:.45,stagger:.04,ease:'power3.in'})
-      .to('.menu .kj,.menu .foot',{opacity:0,duration:.35},'<')
+      .to('.menu .kj,.menu .foot,.menu .copy',{opacity:0,duration:.35},'<')
       .to('.menu .bg',{clipPath:'circle(0% at calc(100% - 6vw) 7vh)',duration:.8,ease:'expo.inOut'},'-=.15');
   }
 }
@@ -998,7 +1020,9 @@ const STATES = [
   {img:1, s:1.45,x:0,     y:26,  r:0,  name:'Hood mark'},
 ];
 let curState=-1;
+const isMob = matchMedia('(max-width:900px)').matches;
 function setState(i){
+  if(isMob && curState>=0) return;   // mobile: static product image, no zoom/swap over the text
   if(i===curState) return; curState=i; const S=STATES[i];
   gsap.to(stageImgs,{scale:S.s,xPercent:S.x,yPercent:S.y,rotation:S.r,duration:1.3,ease:'expo.inOut'});
   gsap.to(front,{opacity:S.img?0:1,duration:.7,ease:'power2.inOut'});
