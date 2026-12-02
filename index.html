@@ -342,6 +342,16 @@ body.is-loading .hero{visibility:hidden}
 .ft-word span:nth-child(4){color:var(--red)}
 .ft-bot{display:flex;justify-content:space-between;font-size:13px;letter-spacing:.08em;color:rgba(255,255,255,.45)}
 
+.fimg{display:none}
+@media (max-width:900px){
+  .features{padding-bottom:4vh}
+  .feat,.buy{position:sticky;top:calc(62px + var(--i)*12px);background:#fff;border:1px solid rgba(11,11,11,.1);border-radius:26px;
+    padding:22px 22px 28px;margin-bottom:28px;box-shadow:0 -14px 40px rgba(0,0,0,.10);transform-origin:50% 0;opacity:1;min-height:0;gap:14px}
+  .feat{min-height:72vh}
+  .fimg{display:block;width:100%;height:34vh;object-fit:cover;border-radius:18px;background:#0b0b0b}
+  .fimg.cut{object-fit:contain;padding:12px;background:radial-gradient(circle at 50% 45%,#ff3b30 0%,#d62329 45%,#7d0d12 100%)}
+  .buy{border-top:1px solid rgba(11,11,11,.1);padding-top:28px}
+}
 @media (max-width:900px){
   .drop-pin{grid-template-columns:1fr;gap:0}
   .stage{position:relative;top:0;height:auto;padding:40px 0 70px;overflow:visible}
@@ -523,32 +533,36 @@ body.is-loading .hero{visibility:hidden}
     </div>
 
     <div class="features">
-      <article class="feat" data-state="0">
+      <article class="feat" data-state="0" style="--i:0">
+        <img class="fimg cut" src="assets/product-front.webp" alt="">
         <span class="fnum">01</span>
         <h3>Manga panel<br>front print</h3>
         <p>Four-frame manga story printed edge to edge in crimson, bone and ink. Soft-hand plastisol that bends with the fleece and never cracks.</p>
         <span class="fjp">フロントプリント</span>
       </article>
-      <article class="feat" data-state="1">
+      <article class="feat" data-state="1" style="--i:1">
+        <img class="fimg cut" src="assets/product-back.webp" alt="">
         <span class="fnum">02</span>
         <h3>Statement<br>back piece</h3>
         <p>A full-back flame artwork wrapped around the statement line. The largest print we have ever pulled — 38 × 46 cm.</p>
         <span class="fjp">バックプリント</span>
       </article>
-      <article class="feat" data-state="2">
+      <article class="feat" data-state="2" style="--i:2">
+        <img class="fimg " src="assets/detail-clouds.webp" alt="">
         <span class="fnum">03</span>
         <h3>Embroidered<br>sleeves</h3>
         <p>Raised crimson clouds, crows and sakura branches stitched — not printed — on both arms. 42,000 stitches per sleeve.</p>
         <span class="fjp">刺繍スリーブ</span>
       </article>
-      <article class="feat" data-state="3">
+      <article class="feat" data-state="3" style="--i:3">
+        <img class="fimg " src="assets/detail-crest.webp" alt="">
         <span class="fnum">04</span>
         <h3>The hood<br>mark</h3>
         <p>A single embroidered crest at the crown of the hood. Seen only when you walk away.</p>
         <span class="fjp">フードマーク</span>
       </article>
 
-      <div class="buy">
+      <div class="buy" style="--i:4">
         <div class="buy-top"><span class="buy-name">Shadow Hoodie — 影 001</span><span class="buy-price">$129</span></div>
         <div class="sizes" role="radiogroup" aria-label="Size">
           <button data-hover>S</button><button data-hover class="on">M</button><button data-hover>L</button><button data-hover>XL</button><button data-hover>XXL</button>
@@ -1059,6 +1073,12 @@ $$('.feat').forEach((f,i)=>ScrollTrigger.create({trigger:f,start:'top 62%',end:'
 gsap.from('.stage-imgs',{y:160,rotation:-8,opacity:0,duration:1.6,ease:'expo.out',scrollTrigger:{trigger:'#dropPin',start:'top 75%'}});
 gsap.from('.stage-moon',{scale:0,duration:1.8,ease:'expo.out',scrollTrigger:{trigger:'#dropPin',start:'top 75%'}});
 gsap.to('.stage-kanji',{yPercent:-30,ease:'none',scrollTrigger:{trigger:'#dropPin',start:'top bottom',end:'bottom top',scrub:true}});
+if (isMob){
+  const cards=$$('.feat, .buy');
+  cards.forEach((c,i)=>{ const next=cards[i+1]; if(!next) return;
+    gsap.fromTo(c,{scale:1,filter:'brightness(1)'},{scale:.93,filter:'brightness(.9)',ease:'none',immediateRender:false,
+      scrollTrigger:{trigger:next,start:'top 55%',end:()=>'top '+(62+(i+1)*12)+'px',scrub:true}}); });
+}
 $$('.sizes button').forEach(b=>b.addEventListener('click',()=>{$$('.sizes button').forEach(x=>x.classList.remove('on'));b.classList.add('on');}));
 
 /* ---------- 02 MANIFESTO: pinned word-by-word reveal ---------- */
