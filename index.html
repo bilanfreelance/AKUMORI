@@ -33,7 +33,7 @@ a{color:inherit;text-decoration:none}
 body.is-loading .hero{visibility:hidden}
 
 /* ================= HERO ================= */
-.hero{position:relative;z-index:1;height:100vh;overflow:hidden;overflow:clip;background:#0a0a0a}
+.hero{position:sticky;top:0;z-index:1;height:100vh;height:100dvh;overflow:hidden;overflow:clip;background:#0a0a0a}
 .hero-dim{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
 
 /* Scene — 1920×1080 stage scaled to cover the viewport */
@@ -983,7 +983,7 @@ const header = $('.header');
 ScrollTrigger.create({start:()=>innerHeight*.6, end:'max', onToggle:s=>header.classList.toggle('scrolled',s.isActive)});
 
 /* ---------- HERO: curtain (pinned, the white section slides over) ---------- */
-ScrollTrigger.create({trigger:'#hero',start:'top top',end:'bottom top',pin:true,pinSpacing:false});
+// hero is CSS-sticky (always exactly 100% of the viewport, even on resize / fullscreen); the white section slides over it
 gsap.timeline({scrollTrigger:{trigger:'#drop',start:'top bottom',end:'top top',scrub:true}})
   .fromTo('#scene',{'--exit':1},{'--exit':1.14,ease:'none'},0)
   .to('#heroDim',{opacity:.85,ease:'none'},0)
