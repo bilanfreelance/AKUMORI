@@ -19,7 +19,7 @@
 }
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{background:#070707;color:#fff}
-body{overflow-x:clip}
+html,body{overflow-x:clip;max-width:100%}
 html{scrollbar-width:thin;scrollbar-color:#d62329 #070707}
 ::-webkit-scrollbar{width:6px;height:6px}
 ::-webkit-scrollbar-track{background:#070707}
@@ -33,7 +33,7 @@ a{color:inherit;text-decoration:none}
 body.is-loading .hero{visibility:hidden}
 
 /* ================= HERO ================= */
-.hero{position:sticky;top:0;z-index:1;height:100vh;height:100dvh;overflow:hidden;overflow:clip;background:#0a0a0a}
+.hero{position:sticky;top:0;z-index:1;height:100vh;height:100lvh;overflow:hidden;overflow:clip;background:#0a0a0a}
 .hero-dim{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
 
 /* Scene — 1920×1080 stage scaled to cover the viewport */
@@ -56,7 +56,7 @@ body.is-loading .hero{visibility:hidden}
 .hoodie .float{position:absolute;inset:0;will-change:transform}
 .h-right img{left:432px;top:104px;width:1529px;height:860px}
 .h-left img{left:-408px;top:-13px;width:1887px;height:1062px}
-.hoodie img{filter:drop-shadow(0 40px 60px rgba(0,0,0,.55))}
+.hoodie img{filter:none}
 .h-flash{position:absolute;inset:0;pointer-events:none;opacity:0;mix-blend-mode:color-dodge;
   background:radial-gradient(60% 70% at 50% 45%,rgba(255,30,30,.55),transparent 70%)}
 
@@ -65,12 +65,12 @@ body.is-loading .hero{visibility:hidden}
 .vignette{position:absolute;inset:0;pointer-events:none;
   background:radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(0,0,0,.55) 100%),
              linear-gradient(to top,rgba(0,0,0,.45),transparent 30%)}
-.grain{position:fixed;z-index:80;inset:-50%;pointer-events:none;opacity:.07;mix-blend-mode:overlay;animation:grain 1s steps(6) infinite;
+.grain{position:fixed;will-change:transform;z-index:80;inset:-50%;pointer-events:none;opacity:.07;mix-blend-mode:overlay;animation:grain 1s steps(6) infinite;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 @keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-4%,3%)}40%{transform:translate(3%,-5%)}60%{transform:translate(-6%,-2%)}80%{transform:translate(5%,4%)}100%{transform:translate(0,0)}}
 
 /* ================= UI (anchored to edges, Figma px × --u) ================= */
-.ui{position:absolute;inset:0;pointer-events:none}
+.ui{position:absolute;inset:0;bottom:calc(100lvh - 100svh);pointer-events:none}
 .ui > *{pointer-events:auto}
 
 .header{position:fixed;left:0;right:0;top:calc(22 * var(--u));height:calc(60 * var(--u));transition:top .5s var(--ease),background .5s,height .5s var(--ease);
@@ -102,7 +102,7 @@ body.is-loading .hero{visibility:hidden}
 .burger.open .lines i:nth-child(2){width:0;transform:none}
 .burger.open .lines i:nth-child(3){top:calc(50% - 1px);width:100%;transform:rotate(-45deg);background:var(--red)}
 /* Fullscreen menu */
-.menu{position:fixed;inset:0;z-index:55;pointer-events:none;visibility:hidden}
+.menu{position:fixed;inset:0;z-index:55;overflow:hidden;pointer-events:none;visibility:hidden}
 .menu.open{pointer-events:auto;visibility:visible}
 .menu .bg{position:absolute;inset:0;background:rgba(6,6,6,.97);backdrop-filter:blur(8px);clip-path:circle(0% at calc(100% - 6vw) 7vh)}
 .menu .kj{position:absolute;right:calc(110 * var(--u));top:50%;margin-top:calc(-330 * var(--u));height:calc(660 * var(--u));opacity:0;pointer-events:none;filter:drop-shadow(0 0 40px rgba(214,35,41,.35))}
@@ -367,7 +367,7 @@ body.is-loading .hero{visibility:hidden}
 }
 
 /* ================= PRELOADER ================= */
-.pre{position:fixed;inset:0;z-index:100;pointer-events:none}
+.pre{position:fixed;left:0;right:0;top:0;height:100lvh;z-index:100;pointer-events:none;overflow:hidden}
 .pre .inkc{position:absolute;inset:0;width:100%;height:100%}
 .pre{background:#070707}
 .pre .kwrap{position:absolute;left:50%;top:50%;width:min(36vmin,320px);aspect-ratio:416/448;transform:translate(-50%,-56%)}
@@ -399,6 +399,8 @@ body.is-loading .hero{visibility:hidden}
   .sl-view,.sl-bot{display:none}
   .circle img{transform:rotate(-90deg)}
 }
+.grain{}
+@media (hover:none),(max-width:900px){.grain{display:none}}
 @media (prefers-reduced-motion:reduce){.grain,.badge::before{animation:none}}
 </style>
 </head>
@@ -842,7 +844,7 @@ addEventListener('pointerleave',()=>{m.x=0;m.y=0});
 addEventListener('deviceorientation',e=>{ if(e.gamma==null) return; m.x=Math.max(-1,Math.min(1,e.gamma/25)); m.y=Math.max(-1,Math.min(1,(e.beta-45)/25)); });
 gsap.ticker.add(()=>{
   c.x += (m.x-c.x)*.06; c.y += (m.y-c.y)*.06;
-  if (reduce) return;
+  if (reduce || scrollY > innerHeight*1.2) return;   // hero off-screen: skip work
   for (const L of layers){
     const tx = c.x*L.d*-22, ty = c.y*L.d*-14;
     const ext = L.isBg ? ' scale(1.07)' : '';
@@ -858,7 +860,7 @@ const cv = $('#petals'), ctx = cv.getContext('2d');
 const cvB = $('#petalsBack'), ctxB = cvB.getContext('2d');
 let W,H,DPR, OX=0, OY=0, petals=[], petalPX=0, petalPY=0;
 function size(){
-  DPR=Math.min(devicePixelRatio||1,2); W=cv.width=innerWidth*DPR; H=cv.height=innerHeight*DPR;
+  DPR=Math.min(devicePixelRatio||1,1.5); W=cv.width=innerWidth*DPR; H=cv.height=innerHeight*DPR;
   const k=Math.max(innerWidth/1920, innerHeight/1080);
   cvB.width=Math.round(1920*k*DPR); cvB.height=Math.round(1080*k*DPR);
   OX=(innerWidth-1920*k)/2*DPR; OY=(innerHeight-1080*k)/2*DPR;   // scene offset in device px
@@ -1036,7 +1038,8 @@ setState(0);
 const stagePar=$('#stagePar'), sMoon=$('.stage-moon'), sKanji=$('.stage-kanji'); const pm={x:0,y:0}, pc={x:0,y:0};
 $('#drop').addEventListener('pointermove',e=>{pm.x=e.clientX/innerWidth*2-1; pm.y=e.clientY/innerHeight*2-1;});
 $('#drop').addEventListener('pointerleave',()=>{pm.x=0;pm.y=0;});
-gsap.ticker.add(t=>{ pc.x+=(pm.x-pc.x)*.07; pc.y+=(pm.y-pc.y)*.07; const fl=Math.sin(t*1.3)*10;
+let dropOn=false; ScrollTrigger.create({trigger:'#drop',start:'top bottom',end:'bottom top',onToggle:s=>dropOn=s.isActive});
+gsap.ticker.add(t=>{ if(!dropOn) return; pc.x+=(pm.x-pc.x)*.07; pc.y+=(pm.y-pc.y)*.07; const fl=Math.sin(t*1.3)*10;
   stagePar.style.transform=`translate3d(${pc.x*38}px,${pc.y*26+fl}px,0) rotateY(${pc.x*10}deg) rotateX(${-pc.y*7}deg) rotateZ(${Math.sin(t*.9)*.8}deg)`;
   sMoon.style.translate=`${pc.x*-22}px ${pc.y*-16}px`; sKanji.style.translate=`${pc.x*-55}px ${pc.y*-30}px`; });
 $$('.feat').forEach((f,i)=>ScrollTrigger.create({trigger:f,start:'top 62%',end:'bottom 62%',
