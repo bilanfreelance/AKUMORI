@@ -232,7 +232,6 @@ body.is-loading .hero{visibility:hidden}
     <div class="layer hoodie h-left" data-depth="1.6" data-tilt="7">
       <div class="float"><img src="assets/hoodie-left.webp" alt="AKUMORI hoodie — front"></div>
     </div>
-    <div class="h-flash" id="flash"></div>
   </div>
   <canvas id="petals"></canvas>
   <div class="vignette"></div>
@@ -496,13 +495,6 @@ function go(i, first){
   // progress bar
   barTween && barTween.kill(); gsap.set('.card .bar',{scaleX:0});
   barTween = gsap.to(cards[i].querySelector('.bar'),{scaleX:1,duration:DUR,ease:'none',onComplete:()=>go(idx+1)});
-  if(first) return;
-  // hoodie reaction
-  gsap.fromTo('#flash',{opacity:.9},{opacity:0,duration:.9,ease:'power2.out'});
-  gsap.fromTo('.h-left img',{x:-24*dir,filter:'drop-shadow(0 40px 60px rgba(0,0,0,.55)) brightness(1.25)'},{x:0,filter:'drop-shadow(0 40px 60px rgba(0,0,0,.55)) brightness(1)',duration:1.2,ease:'expo.out'});
-  gsap.fromTo('.h-right img',{x:30*dir},{x:0,duration:1.4,ease:'expo.out'});
-  gsap.fromTo('#stamp',{rotation:-6*dir,scale:1.12},{rotation:0,scale:1,duration:.8,ease:'elastic.out(1,.4)'});
-  burst(12);
 }
 cards.forEach((c,k)=>c.addEventListener('click',()=>go(k)));
 $('#prev').addEventListener('click',()=>go(idx-1));
