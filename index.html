@@ -411,7 +411,7 @@ function brush(ctx,S,color,erase,dur,pos,tl,wMul){
 }
 function outro(){
   const kw = $('#kwrap');
-  const tl = gsap.timeline({onComplete:()=>$('#pre').remove()});
+  const tl = gsap.timeline();
   tl.to(kw,{scale:1.08,duration:.35,ease:'power2.out'})
     .to(kw,{x:'+=6',duration:.05,repeat:5,yoyo:true,ease:'none'},'<.1')
     .to('.pre .brand,.pre .meta,.pre .track',{opacity:0,duration:.35},'<')
@@ -433,29 +433,26 @@ function outro(){
   tl.add(()=>flyKanji(kw), T1+.6);
 }
 function flyKanji(kw){
-  const st = $('#stamp');
-  const a = kw.getBoundingClientRect(), b = st.getBoundingClientRect();
-  const dx = (b.left+b.width/2)-(a.left+a.width/2), dy = (b.top+b.height/2)-(a.top+a.height/2);
-  const s0 = gsap.getProperty(kw,'scale'), s1 = s0*b.width/a.width;
-  gsap.timeline()
-    // anticipation: pull back, rise, tilt
-    .to(kw,{scale:s0*1.22,y:'-=40',rotation:10,duration:.38,ease:'power2.out'})
-    // dive onto the title
-    .to(kw,{x:`+=${dx}`,y:`+=${dy+40}`,scale:s1*1.35,rotation:-14,duration:.5,ease:'power4.in'})
-    .to(kw,{scale:s1,rotation:0,duration:.09,ease:'power2.out'})
-    .add(()=>{ kw.style.visibility='hidden'; impact(st); });
+  const st = $('#stamp'), a = kw.getBoundingClientRect();
+  gsap.killTweensOf(kw); gsap.set(kw,{clearProps:'transform'});
+  Object.assign(kw.style,{position:'fixed',left:a.left+'px',top:a.top+'px',width:a.width+'px',transformOrigin:'50% 50%'});
+  gsap.to('.pre .ksvg',{filter:'drop-shadow(0 0 18px rgba(214,35,41,.35))',duration:.9});
+  const o = {p:0};
+  gsap.to(o,{p:1,duration:1,ease:'power3.inOut',
+    onUpdate(){
+      const b = st.getBoundingClientRect(), p = o.p, arc = Math.sin(p*Math.PI);
+      kw.style.left  = a.left  + (b.left  - a.left)*p + 'px';
+      kw.style.top   = a.top   + (b.top   - a.top)*p - arc*70 + 'px';
+      kw.style.width = a.width + (b.width - a.width)*p + 'px';
+      kw.style.transform = `rotate(${-arc*10}deg)`;
+    },
+    onComplete(){ gsap.set(st,{opacity:1}); kw.style.visibility='hidden'; impact(st); setTimeout(()=>$('#pre')&&$('#pre').remove(),300); }
+  });
 }
 function impact(st){
-  gsap.set(st,{opacity:1});
-  gsap.fromTo(st,{scaleX:1.18,scaleY:.86,filter:'drop-shadow(0 0 70px rgba(255,30,30,1)) brightness(1.6)'},
-    {scaleX:1,scaleY:1,duration:.7,ease:'elastic.out(1.2,.35)'});
-  gsap.to(st,{filter:'drop-shadow(0 0 18px rgba(214,35,41,.35)) brightness(1)',duration:1.3,ease:'power2.out'});
-  // title & whole UI recoil
-  gsap.fromTo('.h1',{x:-10,y:4},{x:0,y:0,duration:.8,ease:'elastic.out(1,.25)'});
-  gsap.fromTo('.title-wrap .intro',{y:6},{y:0,duration:.8,ease:'elastic.out(1,.3)'});
-  gsap.fromTo('#scene',{'--shake':1},{'--shake':0,duration:.5});
-  const sc = $('#scene'); gsap.fromTo(sc,{marginTop:6,marginLeft:-6},{marginTop:0,marginLeft:0,duration:.45,ease:'elastic.out(1,.3)'});
-  // shockwave rings
+  gsap.fromTo(st,{filter:'drop-shadow(0 0 45px rgba(255,30,30,.95))'},{filter:'drop-shadow(0 0 18px rgba(214,35,41,.35))',duration:1.2,ease:'power2.out'});
+  gsap.fromTo('.h1',{x:-7,y:3},{x:0,y:0,duration:.7,ease:'elastic.out(1,.3)'});
+  const sc = $('#scene'); gsap.fromTo(sc,{marginTop:4,marginLeft:-4},{marginTop:0,marginLeft:0,duration:.45,ease:'elastic.out(1,.3)'});
   const r = st.getBoundingClientRect();
   [0,.08].forEach((d,k)=>{
     const ring = document.createElement('div');
