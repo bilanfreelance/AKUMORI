@@ -104,23 +104,23 @@ body.is-loading .hero{visibility:hidden}
 /* Fullscreen menu */
 .menu{position:fixed;inset:0;z-index:55;overflow:hidden;pointer-events:none;visibility:hidden}
 .menu.open{pointer-events:auto;visibility:visible}
-.menu .bg{position:absolute;inset:0;background:rgba(6,6,6,.97);backdrop-filter:blur(8px);clip-path:circle(0% at calc(100% - 6vw) 7vh)}
+.menu .bg{position:absolute;inset:0;background:rgba(6,6,6,.97);backdrop-filter:blur(8px);clip-path:circle(0px at 94% 7%)}
 .menu .kj{position:absolute;right:calc(110 * var(--u));top:50%;margin-top:calc(-330 * var(--u));height:calc(660 * var(--u));opacity:0;pointer-events:none;filter:drop-shadow(0 0 40px rgba(214,35,41,.35))}
 .menu ul{position:absolute;left:calc(160 * var(--u));top:50%;transform:translateY(-50%);list-style:none}
 .menu li{overflow:hidden;padding:.06em 0}
 .menu li a{position:relative;display:flex;align-items:baseline;gap:calc(24 * var(--u));font-family:'Mona Sans',sans-serif;font-weight:900;
-  font-size:calc(118 * var(--u));line-height:.92;letter-spacing:calc(-4 * var(--u));text-transform:uppercase;color:#fff;transition:color .4s,transform .6s var(--ease)}
+  font-size:calc(118 * var(--u));line-height:.92;letter-spacing:calc(-4 * var(--u));text-transform:uppercase;color:#fff;transition:color .4s,translate .6s var(--ease)}
 .menu li a small{font-family:'Plus Jakarta Sans',sans-serif;font-weight:500;font-size:calc(16 * var(--u));letter-spacing:.1em;color:var(--red)}
 .menu li a em{font-style:normal;font-family:'Noto Sans JP',sans-serif;font-weight:300;font-size:calc(18 * var(--u));letter-spacing:.3em;color:rgba(255,255,255,.4);
   opacity:0;transform:translateX(-10px);transition:opacity .4s,transform .5s var(--ease)}
-.menu li a:hover{color:var(--red);transform:translateX(calc(24 * var(--u)))}
+.menu li a:hover{color:var(--red);translate:calc(24 * var(--u)) 0}
 .menu li a:hover em{opacity:1;transform:none}
 .menu .foot{position:absolute;left:calc(160 * var(--u));bottom:calc(64 * var(--u));display:flex;align-items:center;gap:calc(14 * var(--u))}
 .menu .foot .fl{font-size:calc(12 * var(--u));letter-spacing:.3em;color:var(--red);margin-right:calc(18 * var(--u))}
 .menu .foot a{display:inline-flex;align-items:center;gap:10px;padding:calc(12 * var(--u)) calc(22 * var(--u));border:1px solid rgba(255,255,255,.18);border-radius:60px;
-  font-weight:600;font-size:calc(13 * var(--u));letter-spacing:.16em;color:#fff;transition:background .4s,border-color .4s,transform .4s var(--ease)}
+  font-weight:600;font-size:calc(13 * var(--u));letter-spacing:.16em;color:#fff;transition:background .4s,border-color .4s,translate .4s var(--ease)}
 .menu .foot a i{font-style:normal;color:var(--red);transition:transform .4s var(--ease),color .3s}
-.menu .foot a:hover{background:var(--red);border-color:var(--red);transform:translateY(-3px)}
+.menu .foot a:hover{background:var(--red);border-color:var(--red);translate:0 -3px}
 .menu .foot a:hover i{color:#fff;transform:translate(3px,-3px)}
 .menu .copy{position:absolute;right:calc(80 * var(--u));bottom:calc(74 * var(--u));font-size:calc(12 * var(--u));letter-spacing:.2em;color:rgba(255,255,255,.35)}
 .menu li a, .menu .kj, .menu .foot, .menu .copy{opacity:0}
@@ -958,6 +958,8 @@ let wheelLock=0; sl.addEventListener('wheel',e=>{e.preventDefault(); if(Date.now
 
 /* ---------- Burger menu ---------- */
 const burger = $('#burger'), menu = $('#menu'); let menuOpen = false, mtl;
+// numeric circle so GSAP can interpolate it (calc() values can't be tweened and used to jump)
+function menuCircle(open){ const x=innerWidth*.94, y=innerHeight*.07, r=open?Math.hypot(x,innerHeight-y)+40:0; return `circle(${r.toFixed(1)}px at ${x.toFixed(1)}px ${y.toFixed(1)}px)`; }
 function toggleMenu(force){
   menuOpen = force ?? !menuOpen;
   burger.classList.toggle('open',menuOpen); burger.setAttribute('aria-expanded',menuOpen);
@@ -967,7 +969,7 @@ function toggleMenu(force){
     mtl = gsap.timeline()
       .set('.menu li a',{yPercent:110,opacity:1})
       .set('.menu .kj,.menu .foot,.menu .copy',{opacity:0})
-      .to('.menu .bg',{clipPath:'circle(150% at calc(100% - 6vw) 7vh)',duration:.9,ease:'expo.inOut'})
+      .fromTo('.menu .bg',{clipPath:menuCircle(0)},{clipPath:menuCircle(1),duration:.9,ease:'expo.inOut'})
       .to('.menu li a',{yPercent:0,duration:.9,stagger:.07,ease:'expo.out'},'-=.12')
       .fromTo('.menu .kj',{opacity:0,scale:1.15,rotation:-6},{opacity:1,scale:1,rotation:0,duration:1.2,ease:'expo.out'},'<')
       .fromTo('.menu .foot a, .menu .foot .fl',{opacity:0,y:20},{opacity:1,y:0,duration:.6,stagger:.06},'<.25')
@@ -977,7 +979,7 @@ function toggleMenu(force){
     mtl = gsap.timeline({onComplete:()=>menu.classList.remove('open')})
       .to('.menu li a',{yPercent:-110,duration:.45,stagger:.04,ease:'power3.in'})
       .to('.menu .kj,.menu .foot,.menu .copy',{opacity:0,duration:.35},'<')
-      .to('.menu .bg',{clipPath:'circle(0% at calc(100% - 6vw) 7vh)',duration:.8,ease:'expo.inOut'},'-=.15');
+      .fromTo('.menu .bg',{clipPath:menuCircle(1)},{clipPath:menuCircle(0),duration:.8,ease:'expo.inOut'},'-=.15');
   }
 }
 burger.addEventListener('click',()=>toggleMenu());
