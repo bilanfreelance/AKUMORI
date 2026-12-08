@@ -6,7 +6,7 @@
 <title>AKUMORI — Born From Shadows</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@1,900&family=Inter:ital,wght@1,300&family=Mona+Sans:wght@900&family=Noto+Sans+JP:wght@300;700;900&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@1,900&family=Inter:ital,wght@1,300&family=Mona+Sans:ital,wght@0,900;1,800&family=Noto+Sans+JP:wght@300;700;900&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="assets/hoodie-left.webp">
 <link rel="preload" as="image" href="assets/hoodie-right.webp">
 <link rel="preload" as="image" href="assets/bg-base.webp">
@@ -337,9 +337,10 @@ body.is-loading .hero{visibility:hidden}
 .foot h4{font-size:12px;letter-spacing:.3em;text-transform:uppercase;color:var(--red);margin-bottom:22px}
 .foot a{display:block;width:max-content;margin-bottom:12px;color:rgba(255,255,255,.75);transition:color .3s,transform .4s var(--ease)}
 .foot a:hover{color:#fff;transform:translateX(6px)}
-.ft-word{display:flex;justify-content:space-between;margin:6vh 0 2vh;font-family:'Mona Sans',sans-serif;font-weight:900;font-size:21.5vw;line-height:.8;letter-spacing:-.05em;overflow:hidden}
+.ft-word{display:flex;align-items:center;justify-content:center;gap:2.23vw;padding:40px 0;margin:0 0 6px;overflow:hidden;white-space:nowrap}
 .ft-word span{display:inline-block;will-change:transform}
-.ft-word span:nth-child(4){color:var(--red)}
+.ft-word .ftw{font-family:'Mona Sans',sans-serif;font-style:italic;font-weight:800;font-size:16.73vw;line-height:.78;letter-spacing:-.06em;color:#fff;padding:.04em .08em .06em 0}
+.ft-word .ftk{font-family:'Noto Sans JP',sans-serif;font-weight:900;font-size:11.21vw;line-height:1;color:var(--red)}
 .ft-note{max-width:900px;margin:0 0 28px;font-size:12px;line-height:1.7;letter-spacing:.04em;color:rgba(255,255,255,.4)}
 .ft-bot{display:flex;justify-content:space-between;font-size:13px;letter-spacing:.08em;color:rgba(255,255,255,.45)}
 
@@ -660,7 +661,7 @@ body.is-loading .hero{visibility:hidden}
     <div><h4>Help</h4><a href="#">Shipping</a><a href="#">Returns</a><a href="#">Size guide</a><a href="#">Contact</a></div>
     <div><h4>Follow</h4><a href="#">Instagram</a><a href="#">TikTok</a><a href="#">Telegram</a><a href="#">Behance</a></div>
   </div>
-  <div class="ft-word" aria-label="AKUMORI"><span>A</span><span>K</span><span>U</span><span>M</span><span>O</span><span>R</span><span>I</span></div>
+  <div class="ft-word" aria-label="AKUMORI 影"><span class="ftw">AKUMORI</span><span class="ftk">影</span></div>
   <p class="ft-note">Concept / fan project for portfolio purposes only — not a real store, nothing is for sale. Not affiliated with or endorsed by Shueisha, Studio Pierrot or Masashi Kishimoto. Naruto characters and symbols © their respective owners.</p>
   <div class="ft-bot"><span>© 2026 AKUMORI. All rights reserved.</span><span class="jp">影から生まれた</span><span>Concept &amp; code — Valentyn Bilan</span></div>
 </footer>
@@ -1130,12 +1131,10 @@ function tickCD(){ let t=Math.max(0,dropDate-Date.now())/1000; const v={d:Math.f
 tickCD(); setInterval(tickCD,1000);
 
 /* ---------- FOOTER ---------- */
-gsap.from('.ft-word span',{yPercent:110,duration:1.3,stagger:.06,ease:'expo.out',scrollTrigger:{trigger:'.ft-word',start:'top 95%'}});
+gsap.from('.ft-word span',{yPercent:110,duration:1.3,stagger:.12,ease:'expo.out',scrollTrigger:{trigger:'.ft-word',start:'top 95%'}});
 gsap.from('.ft-cols > *',{y:40,opacity:0,stagger:.08,duration:1,ease:'expo.out',scrollTrigger:{trigger:'.ft-cols',start:'top 85%'}});
 
-function fitWord(){ const el=$('.ft-word'); el.style.fontSize='100px'; let w=0; el.querySelectorAll('span').forEach(s=>w+=s.getBoundingClientRect().width);
-  el.style.fontSize = (100*el.clientWidth/w*0.97)+'px'; }
-fitWord(); addEventListener('resize',fitWord); document.fonts && document.fonts.ready.then(()=>{fitWord(); ScrollTrigger.refresh();});
+document.fonts && document.fonts.ready.then(()=>ScrollTrigger.refresh());
 addEventListener('load',()=>ScrollTrigger.refresh());
 })();
 </script>
